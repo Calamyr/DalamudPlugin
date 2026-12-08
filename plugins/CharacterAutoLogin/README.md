@@ -4,7 +4,7 @@
 
 ## 使用
 
-1. 按[仓库安装说明](https://github.com/Calamyr/DalamudPlugin#安装)添加与你客户端对应的地址，在插件商店搜索 **Character Auto Login**。
+1. 按[仓库安装说明](https://github.com/Calamyr/DalamudPlugin#安装)添加插件仓库，在插件商店搜索 **Character Auto Login** 并安装。
 2. 在大厅窗口选择 `Data center`、`World` 和 `Character index`（1–8）。用 `/characterautologin` 可重新打开窗口。
 3. 点击 `Start` 立即启动，或勾选 `Auto login` 在倒计时结束后启动。点击 `Pause` 可停止本次运行。
 

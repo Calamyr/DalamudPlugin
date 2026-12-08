@@ -4,12 +4,11 @@ Calamyr 的 FFXIV 插件仓库。当前提供 **[Character Auto Login](plugins/C
 
 ## 安装
 
-打开 `/xlsettings` → **实验性** → **自定义插件仓库**，按客户端选择一个地址，点击 **+** 并保存。
+国服和国际服共用一个仓库。打开 `/xlsettings` → **实验性** → **自定义插件仓库**，粘贴以下地址，点击 **+** 并保存。
 
-| 客户端 | 仓库地址 |
-| --- | --- |
-| 国服 | `https://raw.githubusercontent.com/Calamyr/DalamudPlugin/main/china/repo.json` |
-| 国际服 | `https://raw.githubusercontent.com/Calamyr/DalamudPlugin/main/global/repo.json` |
+```text
+https://raw.githubusercontent.com/Calamyr/DalamudPlugin/main/pluginmaster.json
+```
 
 打开 `/xlplugins`，搜索 **Character Auto Login** 并安装。
 
