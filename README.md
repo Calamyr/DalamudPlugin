@@ -12,3 +12,5 @@ Calamyr 的 FFXIV 插件仓库。当前提供 **[Character Auto Login](plugins/C
 | 国际服 | `https://raw.githubusercontent.com/Calamyr/DalamudPlugin/main/global/repo.json` |
 
 打开 `/xlplugins`，搜索 **Character Auto Login** 并安装。
+
+本仓库采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。
