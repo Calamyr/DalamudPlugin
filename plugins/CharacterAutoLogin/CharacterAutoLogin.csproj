@@ -13,6 +13,6 @@
     <Description>Choose a data center, world and character slot for each account. Start manually or after a countdown on the Global and Chinese clients.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="../../images/icon.png" Link="images/icon.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="images/icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
