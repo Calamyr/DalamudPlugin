@@ -1,15 +1,15 @@
 # DalamudPlugin
 
-Calamyr 的 FFXIV 插件仓库。当前提供 **[Character Auto Login](plugins/CharacterAutoLogin/)**，按启动器账号记住数据中心、服务器和角色，支持国服与国际服。
+Open-source Dalamud plugins for the Global and Chinese versions of Final Fantasy XIV. Both clients use the same repository URL.
 
-## 安装
-
-国服和国际服共用一个仓库。打开 `/xlsettings` → **实验性** → **自定义插件仓库**，粘贴以下地址，点击 **+** 并保存。
+## Repository URL
 
 ```text
 https://raw.githubusercontent.com/Calamyr/DalamudPlugin/main/pluginmaster.json
 ```
 
-打开 `/xlplugins`，搜索 **Character Auto Login** 并安装。
+## Plugins
 
-本仓库采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。
+- [Character Auto Login](plugins/CharacterAutoLogin/) remembers your world and character slot for each launcher account and logs you in from the title screen.
+
+Licensed under the [GNU General Public License v3.0 only](LICENSE).

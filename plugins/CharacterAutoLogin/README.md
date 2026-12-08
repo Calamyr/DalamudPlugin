@@ -1,11 +1,18 @@
 # Character Auto Login
 
-在 FFXIV 大厅自动进入指定角色。数据中心、服务器、角色序号和自动登录开关按启动器账号保存。
+Log in to a character from the FFXIV title screen. The plugin remembers your data center, world, character slot, and auto-login preference for each launcher account.
 
-## 使用
+## Getting started
 
-1. 按[仓库安装说明](https://github.com/Calamyr/DalamudPlugin#安装)添加插件仓库，在插件商店搜索 **Character Auto Login** 并安装。
-2. 在大厅窗口选择 `Data center`、`World` 和 `Character index`（1–8）。用 `/characterautologin` 可重新打开窗口。
-3. 点击 `Start` 立即启动，或勾选 `Auto login` 在倒计时结束后启动。点击 `Pause` 可停止本次运行。
+1. Add the [repository URL](https://github.com/Calamyr/DalamudPlugin#repository-url) under **Experimental** → **Custom Plugin Repositories** in `/xlsettings`. Save, then open `/xlplugins` and install **Character Auto Login**.
+2. In the lobby, choose your **Data center**, **World**, and **Character index** (1–8). Use `/characterautologin` to reopen the window.
+3. Click **Start** to start manually, or enable **Auto login** to start after the countdown. Click **Pause** to stop the current run.
 
-**国服**支持 FFXIVStellarLauncher、XIVLauncherCN（Soil）和 FFXIVSuperLauncher。**国际服**支持 FFXIVStellarLauncher、FFXIVQuickLauncher 和 FFXIVSuperLauncher。SuperLauncher 支持 Windows 便携版。
+## Supported launchers
+
+| Client | Launchers |
+| --- | --- |
+| Global | FFXIVStellarLauncher, FFXIVQuickLauncher, FFXIVSuperLauncher |
+| China | FFXIVStellarLauncher, XIVLauncherCN (Soil), FFXIVSuperLauncher |
+
+FFXIVSuperLauncher support covers the Windows portable edition.
