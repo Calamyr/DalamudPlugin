@@ -3,7 +3,7 @@
     "Author": "Calamyr",
     "Name": "Character Auto Login",
     "InternalName": "CharacterAutoLogin",
-    "AssemblyVersion": "1.3.0.1",
+    "AssemblyVersion": "1.3.0.2",
     "Description": "Choose a data center, world and character slot for each account. Start manually or after a countdown on the Global and Chinese clients.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/Calamyr/DalamudPlugin",
@@ -19,9 +19,9 @@
       "character",
       "lobby"
     ],
-    "LastUpdate": 1796735434,
-    "DownloadLinkInstall": "https://github.com/Calamyr/DalamudPlugin/releases/download/CharacterAutoLogin-v1.3.0.1/CharacterAutoLogin-1.3.0.1.zip",
-    "DownloadLinkUpdate": "https://github.com/Calamyr/DalamudPlugin/releases/download/CharacterAutoLogin-v1.3.0.1/CharacterAutoLogin-1.3.0.1.zip",
+    "LastUpdate": 1796798462,
+    "DownloadLinkInstall": "https://github.com/Calamyr/DalamudPlugin/releases/download/CharacterAutoLogin-v1.3.0.2/CharacterAutoLogin-1.3.0.2.zip",
+    "DownloadLinkUpdate": "https://github.com/Calamyr/DalamudPlugin/releases/download/CharacterAutoLogin-v1.3.0.2/CharacterAutoLogin-1.3.0.2.zip",
     "IconUrl": "https://raw.githubusercontent.com/Calamyr/DalamudPlugin/main/plugins/CharacterAutoLogin/images/icon.png"
   }
 ]

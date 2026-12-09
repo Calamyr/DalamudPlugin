@@ -31,15 +31,14 @@ public sealed class Plugin : IDalamudPlugin
     private bool wasInLobby;
 
     public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands, IDataManager data,
-        IFramework framework, IClientState clientState, IGameGui gameGui, ICondition condition, IPluginLog log,
-        ISeStringEvaluator textEvaluator)
+        IFramework framework, IClientState clientState, IGameGui gameGui, ICondition condition, IPluginLog log)
     {
         this.pluginInterface = pluginInterface;
         this.commands = commands;
         this.framework = framework;
         this.clientState = clientState;
         this.log = log;
-        var lobby = new CharacterLobby(gameGui, textEvaluator, clientState.ClientLanguage);
+        var lobby = new CharacterLobby(gameGui);
         actions = new GameScreenActions(TrySkipMovie, lobby.TryDismissError);
         screenDetector = new GameScreenDetector(clientState, gameGui, condition);
         var configDirectory = pluginInterface.GetPluginConfigDirectory();

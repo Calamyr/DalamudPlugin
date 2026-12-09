@@ -3,6 +3,7 @@ using CharacterAutoLogin.Accounts;
 namespace CharacterAutoLogin.GameData;
 
 internal enum WorldSelectionResult { None, Scrolled, Selected }
+internal enum LoginReply { None, Cancel, Confirm }
 
 internal interface ICharacterLobby
 {
@@ -11,13 +12,12 @@ internal interface ICharacterLobby
     bool IsYesnoVisible { get; }
     string? ReadCurrentWorld();
     string? ReadCharacterName(int slot);
-    string? ReadSelectedCharacter();
     bool TryReturnToTitle();
     bool TryOpenWorldList();
     bool TryCloseWorldList();
     WorldSelectionResult TrySelectWorld(GameRegion region, uint worldId, string world);
     bool TrySelectCharacter(string world, int slot);
-    bool TryRespondToLogin(string world, int slot, bool confirm);
+    LoginReply RespondToLogin(string world, int slot);
 }
 
 internal sealed class CharacterScreenActions(ICharacterLobby lobby, Func<string, uint?> getWorldCenter)
@@ -76,9 +76,21 @@ internal sealed class CharacterScreenActions(ICharacterLobby lobby, Func<string,
         }
 
         var slot = characterIndex - 1;
-        var action = NextAction(region, world, slot, dataCenter, yesnoVisible);
-        if (action == LobbyAction.None || action == lastSent && now < retryAt &&
-            action is not (LobbyAction.Confirm or LobbyAction.Cancel))
+        if (yesnoVisible)
+        {
+            if (world is null || slot is < 0 or > 7 || lobby.IsWorldListVisible)
+                return false;
+            var reply = lobby.RespondToLogin(world, slot);
+            if (reply == LoginReply.None)
+                return false;
+            answeredDialog = true;
+            lastSent = reply == LoginReply.Confirm ? LobbyAction.Confirm : LobbyAction.Cancel;
+            retryAt = now + (reply == LoginReply.Confirm ? 15000 : 5000);
+            return true;
+        }
+
+        var action = NextAction(region, world, slot, dataCenter);
+        if (action == LobbyAction.None || action == lastSent && now < retryAt)
             return false;
 
         // The world selector disappears before node 8 updates. Login confirmation also precedes zoning.
@@ -101,20 +113,17 @@ internal sealed class CharacterScreenActions(ICharacterLobby lobby, Func<string,
             _ when world is null => false,
             LobbyAction.SelectWorld => selectionResult == WorldSelectionResult.Selected,
             LobbyAction.SelectCharacter => lobby.TrySelectCharacter(world, slot),
-            LobbyAction.Cancel => lobby.TryRespondToLogin(world, slot, false),
-            LobbyAction.Confirm => lobby.TryRespondToLogin(world, slot, true),
             _ => false,
         };
         if (sent)
         {
             lastSent = action;
-            answeredDialog = action is LobbyAction.Confirm or LobbyAction.Cancel;
-            retryAt = now + (action == LobbyAction.Confirm ? 15000 : 5000);
+            retryAt = now + 5000;
         }
         return sent;
     }
 
-    private LobbyAction NextAction(GameRegion region, string? world, int slot, uint center, bool yesnoVisible)
+    private LobbyAction NextAction(GameRegion region, string? world, int slot, uint center)
     {
         var current = lobby.ReadCurrentWorld();
         var listOpen = lobby.IsWorldListVisible;
@@ -123,32 +132,18 @@ internal sealed class CharacterScreenActions(ICharacterLobby lobby, Func<string,
             if (current is null || getWorldCenter(current) is not { } currentCenter)
                 return LobbyAction.None;
             if (currentCenter != center)
-            {
-                if (yesnoVisible)
-                    return LobbyAction.None;
                 return listOpen ? LobbyAction.CloseWorldList : LobbyAction.ReturnToTitle;
-            }
         }
         if (world is null || (current is null && !listOpen))
             return LobbyAction.None;
 
         if (!string.Equals(current, world, StringComparison.OrdinalIgnoreCase))
-        {
-            if (yesnoVisible)
-                return LobbyAction.None;
             return listOpen ? LobbyAction.SelectWorld : LobbyAction.OpenWorldList;
-        }
 
         if (listOpen)
-            return yesnoVisible ? LobbyAction.None : LobbyAction.CloseWorldList;
-        if (slot is < 0 or > 7 || lobby.ReadCharacterName(slot) is not { } expected)
+            return LobbyAction.CloseWorldList;
+        if (slot is < 0 or > 7 || lobby.ReadCharacterName(slot) is null)
             return LobbyAction.None;
-        if (!yesnoVisible)
-            return LobbyAction.SelectCharacter;
-
-        var selected = lobby.ReadSelectedCharacter();
-        if (selected is null)
-            return LobbyAction.None;
-        return selected == expected ? LobbyAction.Confirm : LobbyAction.Cancel;
+        return LobbyAction.SelectCharacter;
     }
 }

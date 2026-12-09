@@ -6,8 +6,7 @@ using CharacterAutoLogin.Accounts;
 
 namespace CharacterAutoLogin.GameData;
 
-internal sealed unsafe partial class CharacterLobby(IGameGui gui, ISeStringEvaluator textEvaluator,
-    Dalamud.Game.ClientLanguage clientLanguage) : ICharacterLobby
+internal sealed unsafe partial class CharacterLobby(IGameGui gui) : ICharacterLobby
 {
     private const string CharacterMenu = "_CharaSelectListMenu";
     private const string WorldMenu = "_CharaSelectWorldServer";
