@@ -17,6 +17,8 @@ internal sealed class AccountWindow : Window
     private readonly LoginCountdown countdown = new(TimeProvider.System);
     private bool loaded;
     private float contentHeight;
+    private int progressSeconds = -1;
+    private string progressLabel = "";
     private string message = "";
 
     public AccountWindow(ProfileStore store, WorldCatalog catalog, Func<GameRegion, LauncherAccount?> identifyAccount,
@@ -66,8 +68,6 @@ internal sealed class AccountWindow : Window
             }
 
             draft = store.Read(account.Key) ?? new Profile(account.Key, account.Label);
-            if (draft.AutoLogin)
-                countdown.Arm(timing.CountdownSeconds);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {
@@ -163,17 +163,25 @@ internal sealed class AccountWindow : Window
         {
             ImGui.SameLine();
             var progress = countdown.Progress;
-            ImGui.ProgressBar(progress.Fraction, new Vector2(-1, ImGui.GetFrameHeight()), $"{progress.SecondsLeft}s");
+            if (progressSeconds != progress.SecondsLeft)
+            {
+                progressSeconds = progress.SecondsLeft;
+                progressLabel = $"{progressSeconds}s";
+            }
+            ImGui.ProgressBar(progress.Fraction, new Vector2(-1, ImGui.GetFrameHeight()), progressLabel);
         }
 
-        var centers = catalog.For(profile.Key.Region);
-
+        var region = profile.Key.Region;
+        var centers = catalog.For(region);
         var center = profile.DataCenter;
-        if (DrawOptions("Data center", ref center, centers.Select(c => (c.Id, c.Name))))
+        var centerOption = catalog.FindCenter(region, center);
+        if (DrawOptions("Data center", "##Data center", ref center, centerOption?.Name, centers))
+        {
             profile = profile with { DataCenter = center, World = 0 };
+            centerOption = catalog.FindCenter(region, center);
+        }
         var world = profile.World;
-        var worlds = centers.FirstOrDefault(c => c.Id == center)?.Worlds ?? [];
-        if (DrawOptions("World", ref world, worlds.Select(w => (w.Id, w.Name))))
+        if (DrawOptions("World", "##World", ref world, catalog.FindWorld(region, center, world), centerOption?.Worlds ?? []))
             profile = profile with { World = world };
         if (centers.Length == 0)
             ImGui.TextDisabled("Worlds are unavailable for this client.");
@@ -182,6 +190,7 @@ internal sealed class AccountWindow : Window
         if (slot != profile.CharacterSlot)
             profile = profile with { CharacterSlot = slot };
 
+        ImGui.BeginDisabled(!countdown.InLobby);
         if (ImGui.Button(countdown.ButtonLabel, new Vector2(-1, 0)))
         {
             if (countdown.IsRunning)
@@ -192,6 +201,8 @@ internal sealed class AccountWindow : Window
             else
                 countdown.Start();
         }
+
+        ImGui.EndDisabled();
 
         if (profile != original)
             Save(profile);
@@ -213,23 +224,27 @@ internal sealed class AccountWindow : Window
 
     public bool TakeStartRequest(GameScreen? screen)
     {
-        if (!loaded && (IsOpen || screen is GameScreen.MainMenuScreen or GameScreen.CharacterScreen or GameScreen.Movie))
-            Reload();
+        if (!countdown.InLobby && screen.HasValue && screen != GameScreen.InGame)
+        {
+            if (!loaded)
+                Reload();
+            if (loaded)
+                countdown.EnterLobby(draft?.AutoLogin == true, timing.CountdownSeconds);
+        }
 
         return countdown.TryTakeRequest();
     }
 
     public bool IsRunning => countdown.IsRunning;
+    public bool HasLobbySession => countdown.InLobby;
+    public void LeaveLobby() => countdown.LeaveLobby();
     public Profile? CurrentProfile => draft;
 
-    private static bool DrawOptions(string label, ref uint current, IEnumerable<(uint Id, string Name)> values)
+    private static bool DrawOptions(string label, string comboId, ref uint current, string? selectedName, CatalogOption[] options)
     {
-        var options = values.ToArray();
-        var currentId = current;
-        var selected = options.FirstOrDefault(option => option.Id == currentId);
         var changed = false;
         BeginField(label);
-        if (ImGui.BeginCombo($"##{label}", selected.Name ?? (current == 0 ? "-" : $"Saved #{current}")))
+        if (ImGui.BeginCombo(comboId, selectedName ?? (current == 0 ? "-" : $"Saved #{current}")))
         {
             if (ImGui.Selectable("-", current == 0) && current != 0)
             {
@@ -258,8 +273,7 @@ internal sealed class AccountWindow : Window
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var fieldWidth = ImGui.GetContentRegionAvail().X - 2 * (buttonSize.X + spacing);
         ImGui.SetNextItemWidth(Math.Max(1, fieldWidth));
-        var value = index.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        ImGui.InputText("##CharacterIndex", ref value, 2, ImGuiInputTextFlags.ReadOnly);
+        ImGui.InputInt("##CharacterIndex"u8, ref index, 0, 0, "%d"u8, ImGuiInputTextFlags.ReadOnly);
 
         ImGui.SameLine();
         ImGui.BeginDisabled(index == Profile.FirstCharacterSlot);

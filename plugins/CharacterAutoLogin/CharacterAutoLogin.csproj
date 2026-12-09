@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>1.3.0.2</Version>
+    <Version>1.3.0.3</Version>
     <Name>Character Auto Login</Name>
     <Author>Calamyr</Author>
     <RepoUrl>https://github.com/Calamyr/DalamudPlugin</RepoUrl>

@@ -38,6 +38,7 @@ internal sealed class CharacterScreenActions(ICharacterLobby lobby, Func<string,
             target = default;
             lastSent = LobbyAction.None;
             answeredDialog = false;
+            retryAt = 0;
             nextCheck = 0;
             return false;
         }

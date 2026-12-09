@@ -3,23 +3,19 @@ using Dalamud.Plugin.Services;
 
 namespace CharacterAutoLogin.GameData;
 
-internal sealed class GameScreenDetector(IClientState clientState, IGameGui gameGui, ICondition condition)
+internal sealed class GameScreenDetector(IGameGui gameGui, ICondition condition)
 {
-    public GameScreen? Read()
+    public GameScreen? ReadLobby()
     {
-        var loggedIn = clientState.IsLoggedIn;
         if (IsVisible("Dialogue"))
             return GameScreen.Error;
 
         // The title-screen attract movie can play before character conditions exist.
-        if (!loggedIn && IsVisible("MovieStaffList"))
+        if (IsVisible("MovieStaffList"))
             return GameScreen.Movie;
 
         if (condition[ConditionFlag.BetweenAreas] || condition[ConditionFlag.BetweenAreas51])
             return null;
-
-        if (loggedIn)
-            return GameScreen.InGame;
 
         if (IsVisible("_CharaSelectListMenu") || IsVisible("_CharaSelectWorldServer") ||
             IsVisible("_CharaSelectReturn") || IsVisible("_CharaMakeReturn"))

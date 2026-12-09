@@ -11,6 +11,7 @@ namespace CharacterAutoLogin;
 public sealed class Plugin : IDalamudPlugin
 {
     private const string Command = "/characterautologin";
+    private const int LobbyPollMilliseconds = 250;
     private readonly IDalamudPluginInterface pluginInterface;
     private readonly ICommandManager commands;
     private readonly IFramework framework;
@@ -29,6 +30,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly TimingSettings timing;
     private bool movieExitPending;
     private bool wasInLobby;
+    private long nextLobbyPoll;
 
     public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands, IDataManager data,
         IFramework framework, IClientState clientState, IGameGui gameGui, ICondition condition, IPluginLog log)
@@ -40,7 +42,7 @@ public sealed class Plugin : IDalamudPlugin
         this.log = log;
         var lobby = new CharacterLobby(gameGui);
         actions = new GameScreenActions(TrySkipMovie, lobby.TryDismissError);
-        screenDetector = new GameScreenDetector(clientState, gameGui, condition);
+        screenDetector = new GameScreenDetector(gameGui, condition);
         var configDirectory = pluginInterface.GetPluginConfigDirectory();
         try
         {
@@ -75,20 +77,39 @@ public sealed class Plugin : IDalamudPlugin
 
     private void UpdateScreen(IFramework _)
     {
-        var next = screenDetector.Read();
-        // Screen detection can be inconclusive during both zoning and lobby transitions.
-        // Change the default window state only on login/logout so manual toggles persist.
         var inLobby = !clientState.IsLoggedIn;
+        // Release the simulated key on time even between lobby polls.
+        if (movieEscape.HandlingEscape)
+            movieEscape.Update(inLobby && screen == GameScreen.Movie);
+        if (!inLobby && !wasInLobby)
+            return;
+
+        var now = Environment.TickCount64;
         if (wasInLobby != inLobby)
         {
+            nextLobbyPoll = 0;
+            if (!inLobby)
+            {
+                settings.LeaveLobby();
+                movieExitPending = false;
+            }
             settings.IsOpen = inLobby;
             pluginInterface.UiBuilder.DisableAutomaticUiHide = inLobby;
             wasInLobby = inLobby;
         }
+        if (now < nextLobbyPoll)
+            return;
+        nextLobbyPoll = now + LobbyPollMilliseconds;
 
-        movieEscape.Update(next == GameScreen.Movie);
-        if (settings.TakeStartRequest(next))
+        // A paused or counting session needs only the clock. Scan again before starting.
+        var scan = inLobby && (!settings.HasLobbySession || settings.IsRunning || movieExitPending);
+        var next = !inLobby ? GameScreen.InGame : scan ? screenDetector.ReadLobby() : screen;
+        if (inLobby && settings.TakeStartRequest(next))
+        {
+            if (!scan)
+                next = screenDetector.ReadLobby();
             log.Information("Started monitoring lobby screens.");
+        }
 
         // The movie can unload several frames before the title menu is ready.
         if (movieExitPending && next.HasValue && next != GameScreen.Movie && !movieEscape.HandlingEscape)
@@ -101,7 +122,6 @@ public sealed class Plugin : IDalamudPlugin
         var skippingMovie = movieExitPending || next == GameScreen.Movie && settings.IsRunning;
         settings.RespectCloseHotkey = !(skippingMovie || movieEscape.HandlingEscape);
         var running = settings.IsRunning;
-        var now = Environment.TickCount64;
         var canAct = actionDelay.CanAct(running, now, timing.ActionDelaySeconds);
         var screenAction = actions.Update(running, next, canAct, now, timing.ActionDelaySeconds);
         var titleAction = titleMenu.Update(running, next, settings.CurrentProfile, canAct && !movieEscape.HandlingEscape);

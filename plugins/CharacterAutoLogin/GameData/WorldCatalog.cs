@@ -6,8 +6,9 @@ using CharacterAutoLogin.Accounts;
 
 namespace CharacterAutoLogin.GameData;
 
-internal sealed record WorldOption(uint Id, string Name);
-internal sealed record CenterOption(uint Id, string Name, WorldOption[] Worlds);
+internal abstract record CatalogOption(uint Id, string Name);
+internal sealed record WorldOption(uint Id, string Name) : CatalogOption(Id, Name);
+internal sealed record CenterOption(uint Id, string Name, WorldOption[] Worlds) : CatalogOption(Id, Name);
 
 internal sealed class WorldCatalog(IDataManager data)
 {
@@ -21,6 +22,7 @@ internal sealed class WorldCatalog(IDataManager data)
     ];
 
     private readonly Dictionary<GameRegion, CenterOption[]> cache = [];
+    private readonly Dictionary<(GameRegion, uint), CenterOption> centersById = [];
     private readonly Dictionary<(GameRegion, uint Center, uint World), string> worldNames = [];
     private readonly Dictionary<string, uint> globalCenters = new(StringComparer.OrdinalIgnoreCase);
 
@@ -28,6 +30,12 @@ internal sealed class WorldCatalog(IDataManager data)
     {
         For(GameRegion.Global);
         return globalCenters.TryGetValue(world, out var center) ? center : null;
+    }
+
+    public CenterOption? FindCenter(GameRegion region, uint id)
+    {
+        For(region);
+        return centersById.GetValueOrDefault((region, id));
     }
 
     public string? FindWorld(GameRegion region, uint center, uint world)
@@ -55,12 +63,15 @@ internal sealed class WorldCatalog(IDataManager data)
         }
 
         foreach (var center in result)
+        {
+            centersById[(region, center.Id)] = center;
             foreach (var world in center.Worlds)
             {
                 worldNames[(region, center.Id, world.Id)] = world.Name;
                 if (region == GameRegion.Global)
                     globalCenters[world.Name] = center.Id;
             }
+        }
         cache[region] = result;
         return result;
     }

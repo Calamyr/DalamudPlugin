@@ -8,6 +8,7 @@ internal sealed class LoginCountdown(TimeProvider clock)
     private bool requested;
 
     public bool IsCounting => started.HasValue;
+    public bool InLobby { get; private set; }
     public bool IsRunning { get; private set; }
     public string ButtonLabel => IsRunning ? "Pause" : "Start";
 
@@ -23,8 +24,25 @@ internal sealed class LoginCountdown(TimeProvider clock)
         }
     }
 
+    public void EnterLobby(bool autoLogin, int seconds)
+    {
+        if (InLobby)
+            return;
+        InLobby = true;
+        if (autoLogin)
+            Arm(seconds);
+    }
+
+    public void LeaveLobby()
+    {
+        Pause();
+        InLobby = false;
+    }
+
     public void Arm(int seconds)
     {
+        if (!InLobby)
+            return;
         IsRunning = false;
         requested = false;
         duration = TimeSpan.FromSeconds(Math.Max(MinimumSeconds, seconds));
@@ -40,7 +58,7 @@ internal sealed class LoginCountdown(TimeProvider clock)
 
     public void Start()
     {
-        if (IsRunning)
+        if (!InLobby || IsRunning)
             return;
 
         started = null;
