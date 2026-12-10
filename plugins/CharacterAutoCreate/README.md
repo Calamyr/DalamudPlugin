@@ -23,3 +23,26 @@ Forename Surname,Rafflesia,Gladiator,1,12/1,Halone
 - **World** — Enter the in-game world name, such as `Rafflesia`.
 - **Starting class and guardian** — Use the names shown in the plugin’s manual entry form, including capitalization. The guardian also accepts its number from 1 to 12 in the order shown in the form.
 - **Saved appearance slot and birthday** — Slots start at `1`. Write the birthday as `month/day`, with a month from 1 to 12 and a day from 1 to 32.
+
+### Starting class (column 3)
+
+`Gladiator`, `Pugilist`, `Marauder`, `Lancer`, `Archer`, `Conjurer`, `Thaumaturge`, `Arcanist`
+
+### Guardian (column 6)
+
+Enter either the number or the name.
+
+| Number | Name |
+| ---: | --- |
+| 1 | `Halone` |
+| 2 | `Menphina` |
+| 3 | `Thaliak` |
+| 4 | `Nymeia` |
+| 5 | `Llymlaen` |
+| 6 | `Oschon` |
+| 7 | `Byregot` |
+| 8 | `Rhalgr` |
+| 9 | `Azeyma` |
+| 10 | `Nald'thal` |
+| 11 | `Nophica` |
+| 12 | `Althyk` |
