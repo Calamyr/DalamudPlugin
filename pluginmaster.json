@@ -23,5 +23,30 @@
     "DownloadLinkInstall": "https://github.com/Calamyr/DalamudPlugin/releases/download/CharacterAutoLogin-v1.3.0.3/CharacterAutoLogin-1.3.0.3.zip",
     "DownloadLinkUpdate": "https://github.com/Calamyr/DalamudPlugin/releases/download/CharacterAutoLogin-v1.3.0.3/CharacterAutoLogin-1.3.0.3.zip",
     "IconUrl": "https://raw.githubusercontent.com/Calamyr/DalamudPlugin/main/plugins/CharacterAutoLogin/images/icon.png"
+  },
+  {
+    "Author": "Calamyr",
+    "Name": "Character Auto Create",
+    "InternalName": "CharacterAutoCreate",
+    "AssemblyVersion": "0.1.0.16",
+    "Description": "Import characters from a file or the clipboard and track their worlds, starting classes, appearance slots, birthdays, guardians and creation status.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/Calamyr/DalamudPlugin",
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Manage a queue of characters to create.",
+    "AcceptsFeedback": true,
+    "Tags": [
+      "character",
+      "creation",
+      "lobby"
+    ],
+    "LastUpdate": 1796907511,
+    "DownloadLinkInstall": "https://github.com/Calamyr/DalamudPlugin/releases/download/CharacterAutoCreate-v0.1.0.16/CharacterAutoCreate-0.1.0.16.zip",
+    "DownloadLinkUpdate": "https://github.com/Calamyr/DalamudPlugin/releases/download/CharacterAutoCreate-v0.1.0.16/CharacterAutoCreate-0.1.0.16.zip",
+    "IconUrl": "https://raw.githubusercontent.com/Calamyr/DalamudPlugin/main/plugins/CharacterAutoCreate/images/icon.png"
   }
 ]

@@ -1,0 +1,37 @@
+<Project>
+  <PropertyGroup Condition="'$(Configuration)' == 'Taiwan'">
+    <MSBuildProjectExtensionsPath>$(MSBuildProjectDirectory)/obj/Taiwan/</MSBuildProjectExtensionsPath>
+    <NuGetLockFilePath>$(MSBuildProjectExtensionsPath)packages.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Dalamud.NET.Sdk" Version="15.0.0" />
+  <PropertyGroup>
+    <Configurations>Debug;Release;Taiwan</Configurations>
+    <TargetFramework Condition="'$(Configuration)' == 'Taiwan'">net9.0-windows</TargetFramework>
+    <Optimize Condition="'$(Configuration)' == 'Taiwan'">true</Optimize>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>0.1.0.16</Version>
+    <Name>Character Auto Create</Name>
+    <Author>Calamyr</Author>
+    <RepoUrl>https://github.com/Calamyr/DalamudPlugin</RepoUrl>
+    <Punchline>Manage a queue of characters to create.</Punchline>
+    <Description>Import characters from a file or the clipboard and track their worlds, starting classes, appearance slots, birthdays, guardians and creation status.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Localization/*.json" WithCulture="false" LogicalName="CharacterAutoCreate.Localization.%(Filename).json" />
+    <Content Include="images/icon.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Dalamud.NET.Sdk" Version="15.0.0" />
+  <Target Name="CheckTaiwanDalamudVersion" BeforeTargets="PrepareForBuild" Condition="'$(Configuration)' == 'Taiwan'">
+    <Error Condition="!Exists('$(DalamudLibPath)/Dalamud.dll')" Text="Set DalamudLibPath to the Taiwan Dalamud API 13 hooks directory." />
+    <GetAssemblyIdentity AssemblyFiles="$(DalamudLibPath)/Dalamud.dll">
+      <Output TaskParameter="Assemblies" ItemName="_TaiwanDalamudAssembly" />
+    </GetAssemblyIdentity>
+    <Error Condition="'%(_TaiwanDalamudAssembly.Version)' &lt; '13.0.0.0' Or '%(_TaiwanDalamudAssembly.Version)' &gt;= '14.0.0.0'" Text="Taiwan requires Dalamud API 13. Found %(_TaiwanDalamudAssembly.Version) at $(DalamudLibPath)." />
+  </Target>
+  <Target Name="PackageTaiwanPlugin" AfterTargets="Build" Condition="'$(Configuration)' == 'Taiwan'">
+    <DalamudPackager ProjectDir="$(ProjectDir)" OutputPath="$(OutputPath)" AssemblyName="$(AssemblyName)"
+                     Name="$(Name)" Author="$(Author)" Punchline="$(Punchline)" Description="$(Description)"
+                     RepoUrl="$(RepoUrl)" DalamudApiLevel="13" MakeZip="true" />
+  </Target>
+</Project>

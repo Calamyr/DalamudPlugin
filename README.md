@@ -10,6 +10,7 @@ https://raw.githubusercontent.com/Calamyr/DalamudPlugin/main/pluginmaster.json
 
 ## Plugins
 
+- [Character Auto Create](plugins/CharacterAutoCreate/) · [简体中文](plugins/CharacterAutoCreate/README.zh-CN.md)
 - [Character Auto Login](plugins/CharacterAutoLogin/) remembers your world and character slot for each launcher account and logs you in from the title screen.
 
 Licensed under the [GNU General Public License v3.0 only](LICENSE).
