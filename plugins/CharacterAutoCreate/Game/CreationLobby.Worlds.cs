@@ -12,7 +12,7 @@ internal sealed unsafe partial class CreationLobby
         // API 13 has no typed world-selector addon. Find its visible, name-matched row.
         var manager = &addon->UldManager;
         if (manager->NodeList == null || manager->NodeListCount > 4096)
-            return CreationLobbyResult.Waiting;
+            return WaitFor("world list to load");
         for (var i = 0; i < manager->NodeListCount; i++)
         {
             var owner = manager->NodeList[i];
@@ -29,7 +29,7 @@ internal sealed unsafe partial class CreationLobby
                     return CreationLobbyResult.WorldUnavailable;
                 if (ClickWorldRow(addon, list, renderer, row))
                     nextAction = now + 3500;
-                return CreationLobbyResult.Waiting;
+                return WaitFor("world selection to take effect");
             }
         }
 #else
@@ -38,13 +38,15 @@ internal sealed unsafe partial class CreationLobby
         if (list == null || list->OwnerNode == null || !Visible(&list->OwnerNode->AtkResNode) ||
             (list->OwnerNode->NodeFlags & NodeFlags.Enabled) == 0 || list->ListLength is <= 0 or > 256 ||
             selector->WorldEntries.LongCount != list->ListLength)
-            return CreationLobbyResult.Waiting;
+            return WaitFor("world list to load");
 
         for (var row = 0; row < list->ListLength; row++)
         {
             ref var entry = ref selector->WorldEntries[row];
-            if (entry.WorldId != target.Id || !target.Name.Equals(entry.DisplayName.ToString(), StringComparison.OrdinalIgnoreCase))
+            if (entry.WorldId != target.Id)
                 continue;
+            if (!target.Name.Equals(WorldNameFromLabel(entry.DisplayName.ToString()), StringComparison.OrdinalIgnoreCase))
+                return WaitFor("world entry name to match the target ID");
             if (list->GetItemDisabledState(row))
                 return CreationLobbyResult.WorldUnavailable;
 
@@ -52,22 +54,22 @@ internal sealed unsafe partial class CreationLobby
             {
                 if (list->PendingFirstVisibleItemIndex < 0 || list->PendingFirstVisibleItemIndex == list->FirstVisibleItemIndex)
                     list->ScrollToItem((short)row);
-                return CreationLobbyResult.Waiting;
+                return WaitFor("target world row to scroll into view");
             }
 
             var renderer = FindRenderer(list, row);
             if (!MatchesWorld(renderer, row, target.Name))
-                return CreationLobbyResult.Waiting;
+                return WaitFor("visible world row to match the target");
             // The global callback uses the lobby index. CN's shared list uses the bound renderer.
             if (naming.WorldSheetRegion == 1)
                 Callback(addon, false, 25, 0, entry.Unk0);
             else if (!ClickWorldRow(addon, list, renderer, row))
-                return CreationLobbyResult.Waiting;
+                return WaitFor("world selection event");
             nextAction = now + 3500;
-            return CreationLobbyResult.Waiting;
+            return WaitFor("world selection to take effect");
         }
 #endif
-        return CreationLobbyResult.Waiting;
+        return WaitFor("target world in the list");
     }
 
 #if !NET9_0
@@ -82,7 +84,7 @@ internal sealed unsafe partial class CreationLobby
         for (var i = 0; i < count; i++)
         {
             ref var entry = ref selector->WorldEntries[i];
-            if (worlds.Find(entry.DisplayName.ToString()) is not { } world || world.Id != entry.WorldId ||
+            if (worlds.Find(WorldNameFromLabel(entry.DisplayName.ToString())) is not { } world || world.Id != entry.WorldId ||
                 center.HasValue && center != world.Center)
                 return null;
             center = world.Center;
@@ -109,7 +111,7 @@ internal sealed unsafe partial class CreationLobby
     private static bool MatchesWorld(AtkComponentListItemRenderer* renderer, int row, string name) =>
         renderer != null && renderer->ListItemIndex == row && renderer->OwnerNode != null &&
         Visible(&renderer->OwnerNode->AtkResNode) &&
-        name.Equals(Text(renderer->GetTextNodeById(2)), StringComparison.OrdinalIgnoreCase);
+        name.Equals(WorldNameFromLabel(Text(renderer->GetTextNodeById(2))), StringComparison.OrdinalIgnoreCase);
 
     private static bool ClickWorldRow(AtkUnitBase* addon, AtkComponentList* list, AtkComponentListItemRenderer* renderer, int row)
     {

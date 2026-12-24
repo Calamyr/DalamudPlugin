@@ -169,7 +169,12 @@ internal sealed class QueueRun(
             if (phase is Phase.Enter or Phase.Leave)
                 lastProgress = Math.Max(lastProgress, finish.LastOpeningAction);
             if (running && now - lastProgress > 120_000)
+            {
+                if (phase == Phase.Lobby)
+                    log.Warning("Lobby timeout in process {ProcessId} for {World}. Waiting for {Reason}.",
+                        System.Environment.ProcessId, row.World, lobby.WaitingFor ?? "lobby transition");
                 StopWith("QueueStalled");
+            }
         }
         catch (Exception ex)
         {

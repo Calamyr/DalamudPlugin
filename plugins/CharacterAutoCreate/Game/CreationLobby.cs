@@ -18,8 +18,29 @@ internal sealed unsafe partial class CreationLobby(IGameGui gui, GameWorlds worl
     private bool connectSent;
     private long returnConfirmationUntil;
 
+    internal string? WaitingFor { get; private set; }
+
+    private CreationLobbyResult WaitFor(string reason)
+    {
+        WaitingFor = reason;
+        return CreationLobbyResult.Waiting;
+    }
+
+    // The lobby can display "Aegis (Legacy)" while the World sheet and queue use "Aegis".
+    // Only remove this UI marker. Keep the queue name and all world ID checks intact.
+    private static string? WorldNameFromLabel(string? label)
+    {
+        const string suffix = "(Legacy)";
+        var name = label?.Trim();
+        if (name != null && (name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) ||
+                             name.EndsWith("（Legacy）", StringComparison.OrdinalIgnoreCase)))
+            return name[..^suffix.Length].TrimEnd();
+        return name;
+    }
+
     public void Reset()
     {
+        WaitingFor = null;
         nextAction = 0;
         settledCount = null;
         skippedMovie = false;
@@ -33,6 +54,7 @@ internal sealed unsafe partial class CreationLobby(IGameGui gui, GameWorlds worl
         var now = Environment.TickCount64;
         if (now < nextAction)
             return CreationLobbyResult.Waiting;
+        WaitingFor = null;
         if (naming.WorldSheetRegion is not (1 or 2 or 4) || worlds.GetNames().Count == 0)
             return CreationLobbyResult.Unsupported;
         if (worlds.Find(world) is not { } target)
@@ -40,7 +62,7 @@ internal sealed unsafe partial class CreationLobby(IGameGui gui, GameWorlds worl
 
         if (Find(gui, "SelectOk") != null || Find(gui, "Dialogue") != null ||
             Find(gui, "_CharaMakeReturn") != null || Find(gui, "_CharaMakeProgress") != null)
-            return CreationLobbyResult.Waiting;
+            return WaitFor("blocking dialog or character creator to close");
         var dialog = Find(gui, "SelectYesno");
         if (dialog != null)
         {
@@ -48,14 +70,14 @@ internal sealed unsafe partial class CreationLobby(IGameGui gui, GameWorlds worl
                 (Find(gui, "_CharaSelectReturn") != null || Find(gui, CharacterMenu) != null) &&
                 !HasConfirmationCheckbox(dialog) && RespondYesno(dialog, 0))
                 returnConfirmationUntil = 0;
-            return CreationLobbyResult.Waiting;
+            return WaitFor("confirmation dialog to close");
         }
 
         if (Find(gui, "MovieStaffList") != null)
         {
             if (!skippedMovie)
                 skippedMovie = movie.TrySkip();
-            return CreationLobbyResult.Waiting;
+            return WaitFor("title movie to end");
         }
         skippedMovie = false;
 
@@ -66,11 +88,11 @@ internal sealed unsafe partial class CreationLobby(IGameGui gui, GameWorlds worl
             settledCount = null;
             if (TryTitle(target.Center))
                 nextAction = now + 5000;
-            return CreationLobbyResult.Waiting;
+            return WaitFor("character or world list to appear");
         }
         titleSent = connectSent = false;
 
-        var current = menu == null ? null : worlds.Find(ReadText(menu, 8));
+        var current = menu == null ? null : worlds.Find(WorldNameFromLabel(ReadText(menu, 8)));
         var currentCenter = current?.Center;
 #if !NET9_0
         if (naming.WorldSheetRegion == 1 && currentCenter == null && list != null)
@@ -87,7 +109,7 @@ internal sealed unsafe partial class CreationLobby(IGameGui gui, GameWorlds worl
                 returnConfirmationUntil = now + 15000;
                 nextAction = now + 2000;
             }
-            return CreationLobbyResult.Waiting;
+            return WaitFor("return to the title to change data centers");
         }
 
         if (list != null)
@@ -100,17 +122,17 @@ internal sealed unsafe partial class CreationLobby(IGameGui gui, GameWorlds worl
             }
             else
                 return SelectWorld(list, target, now);
-            return CreationLobbyResult.Waiting;
+            return WaitFor("world list to close");
         }
 
         if (current == null)
-            return CreationLobbyResult.Waiting;
+            return WaitFor("current world label");
         if (current.Value.Id != target.Id)
         {
             settledCount = null;
             if (WorldMenuButton(menu, 36, 4))
                 nextAction = now + 1000;
-            return CreationLobbyResult.Waiting;
+            return WaitFor("world list to open");
         }
 
         // On a world switch the list, selected name, and character count settle on different frames.
@@ -121,16 +143,16 @@ internal sealed unsafe partial class CreationLobby(IGameGui gui, GameWorlds worl
             settledAt = now;
         }
         if (count == null || now - settledAt < 600 || !TryReadCapacity(count, out var used, out var capacity))
-            return CreationLobbyResult.Waiting;
+            return WaitFor("stable character count");
         if (!TryReadRoster(menu, target.Id, used, name, out existingHomeNames))
-            return CreationLobbyResult.Waiting;
+            return WaitFor("world ID, roster and displayed characters to agree");
         if (existingHomeNames != null)
             return CreationLobbyResult.AlreadyExists;
         if (used == capacity)
             return CreationLobbyResult.CharacterLimit;
         var newCharacter = Resolve(menu, 5);
         if (!EnabledButton(newCharacter))
-            return CreationLobbyResult.Waiting;
+            return WaitFor("New Character button to be enabled");
 
         // FireCallback/DispatchEvent can return false after opening the modal. Transfer to the
         // creation phase once sent. That phase waits for the character-list confirmation and checkbox.
