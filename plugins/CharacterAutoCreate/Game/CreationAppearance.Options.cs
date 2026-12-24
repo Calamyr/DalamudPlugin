@@ -12,26 +12,36 @@ internal sealed unsafe partial class CreationAppearance
 
     private AppearanceResult SelectBirthday(AtkUnitBase* addon, CharacterBirthday target)
     {
-        var selected = ReadText(addon, 38);
+        var now = Environment.TickCount64;
+        if (now < nextBirthdayAction) return AppearanceResult.Waiting;
+
+        // Node 37 is the in-game nameday. The converted date on node 38 can be
+        // identical for different days (e.g. both 4/7 and 4/8 display as 4/7).
+        var selected = ReadText(addon, 37);
         if (string.IsNullOrWhiteSpace(selected)) return AppearanceResult.Waiting;
         var owner = Resolve(addon, 3);
         var dropdown = owner == null ? null : owner->GetAsAtkComponentDropdownList();
-        if (dropdown == null || dropdown->OpenStateChangePending) return AppearanceResult.Waiting;
-        // Row 38 uses different word order, separators and month names across game languages.
-        birthdayLabels ??= Enumerable.Range(1, 32).Select(day => NormalizeDate(
-            evaluator.EvaluateFromLobby(38, [target.Month, day]).ExtractText())).ToArray();
-        var selectedDay = Array.IndexOf(birthdayLabels, NormalizeDate(selected)) + 1;
-        if (selectedDay == 0)
-        {
-            if (!dropdown->IsOpen)
-                return Once("openMonth", () => ToggleMonth(addon, dropdown, true));
-            return Once("selectMonth", () => SelectMonth(addon, dropdown, target.Month - 1));
-        }
-        if (dropdown->IsOpen)
-            return Once("closeMonth", () => ToggleMonth(addon, dropdown, false));
-        if (selectedDay != target.Day)
-            return Once("selectDay", () => Click(addon, (uint)(target.Day + 4)));
-        return Once("confirmBirthday", () => Click(addon, 39));
+        if (dropdown == null || dropdown->OpenStateChangePending || dropdown->List == null ||
+            dropdown->List->ListLength != 12) return AppearanceResult.Waiting;
+
+        birthdayLabel ??= NormalizeDate(evaluator.EvaluateFromLobby(37, [target.Month, target.Day], data.Language).ExtractText());
+        if (birthdayLabel.Length == 0) return AppearanceResult.SelectionUnavailable;
+
+        var monthIndex = target.Month - 1;
+        bool sent;
+        if (dropdown->List->SelectedItemIndex != monthIndex)
+            sent = dropdown->IsOpen ? SelectMonth(addon, dropdown, monthIndex) : ToggleMonth(addon, dropdown, true);
+        else if (dropdown->IsOpen)
+            sent = ToggleMonth(addon, dropdown, false);
+        else if (NormalizeDate(selected) != birthdayLabel)
+            sent = Click(addon, (uint)(target.Day + 4));
+        else
+            sent = Click(addon, 39);
+
+        // Recheck the selection after the UI settles. A dispatched event alone
+        // must neither block another attempt nor reset the queue timeout.
+        if (sent) nextBirthdayAction = now + 1000;
+        return AppearanceResult.Waiting;
     }
 
     private static string NormalizeDate(string date) => Compact(date.Normalize(NormalizationForm.FormKC));

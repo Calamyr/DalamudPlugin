@@ -22,7 +22,7 @@ Forename Surname,Rafflesia,Gladiator,1,12/1,Halone
 - **Character name** — On Global, separate the first and last names with one space. On the Chinese client, enter a single name of 1–6 Chinese characters or English letters. To use a name from your backup list, leave the first field empty and keep the leading comma, as in the second row.
 - **World** — Enter the in-game world name, such as `Rafflesia`.
 - **Starting class and guardian** — Use the names shown in the plugin’s manual entry form, including capitalization. The guardian also accepts its number from 1 to 12 in the order shown in the form.
-- **Saved appearance slot and birthday** — Slots start at `1`. Write the birthday as `month/day`, with a month from 1 to 12 and a day from 1 to 32.
+- **Saved appearance slot and birthday** — Slots start at `1`. Enter the in-game nameday as `month/day`, with a month from 1 to 12 and a day from 1 to 32. For example, enter `4/8` for the 8th Sun of the 2nd Umbral Moon, even though the converted date below reads `(4/7)`.
 
 ### Starting class (column 3)
 

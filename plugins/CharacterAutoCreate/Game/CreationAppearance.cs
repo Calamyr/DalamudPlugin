@@ -17,7 +17,8 @@ internal sealed unsafe partial class CreationAppearance(IGameGui gui, IDataManag
     private int importedSlot;
     private int nextImportRow;
     private Regex? importPrompt;
-    private string[]? birthdayLabels;
+    private string? birthdayLabel;
+    private long nextBirthdayAction;
 
     internal void Reset()
     {
@@ -25,7 +26,8 @@ internal sealed unsafe partial class CreationAppearance(IGameGui gui, IDataManag
         importedSlot = 0;
         nextImportRow = 0;
         importPrompt = null;
-        birthdayLabels = null;
+        birthdayLabel = null;
+        nextBirthdayAction = 0;
         nextClassAction = 0;
     }
 
