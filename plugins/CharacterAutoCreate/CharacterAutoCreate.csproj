@@ -10,7 +10,7 @@
     <Optimize Condition="'$(Configuration)' == 'Taiwan'">true</Optimize>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>0.1.0.18</Version>
+    <Version>0.1.0.19</Version>
     <Name>Character Auto Create</Name>
     <Author>Calamyr</Author>
     <RepoUrl>https://github.com/Calamyr/DalamudPlugin</RepoUrl>

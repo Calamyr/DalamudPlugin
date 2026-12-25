@@ -3,7 +3,7 @@ using Dalamud.Plugin.Services;
 namespace CharacterAutoCreate;
 
 internal sealed class QueueRun(
-    IReadOnlyList<CharacterEntry> entries, ClientNaming naming, Func<IReadOnlyList<string>> backupNames,
+    IReadOnlyList<CharacterEntry> entries, ClientNaming naming, List<string> backupNames,
     IClientState client, IObjectTable objects, IPluginLog log, CreationLobby lobby,
     CreationAppearance appearance, CreationFinish finish, CreationMovieEscape movie, GameWorlds worlds, TimeProvider clock)
 {
@@ -103,6 +103,7 @@ internal sealed class QueueRun(
         hasWork = current != null;
         if (current is not { } row)
         {
+            candidate = null;
             Pause();
             return;
         }
@@ -135,7 +136,7 @@ internal sealed class QueueRun(
             if (other.SubmittedName != null) unavailable.Add(other.SubmittedName);
             unavailable.UnionWith(other.RejectedNames);
         }
-        return backupNames().FirstOrDefault(name => !string.IsNullOrWhiteSpace(name) && !unavailable.Contains(name));
+        return backupNames.FirstOrDefault(name => !string.IsNullOrWhiteSpace(name) && !unavailable.Contains(name));
     }
 
     public void Update()
@@ -233,7 +234,12 @@ internal sealed class QueueRun(
         }
 
         var action = appearance.Tick(row, out var step);
-        if (action == AppearanceResult.OtherScreen) return;
+        if (action == AppearanceResult.OtherScreen)
+        {
+            // A rejection may return to the roster instead of reopening the name editor.
+            if (finish.ReturnedAfterNameRejection) Returned(row);
+            return;
+        }
         Progress(step);
         if (action == AppearanceResult.Acted) lastProgress = Environment.TickCount64;
         if (action == AppearanceResult.SelectionUnavailable) StopWith("CreationSelectionUnavailable");
@@ -247,7 +253,11 @@ internal sealed class QueueRun(
         {
             var matches = MatchesSubmittedPlayer(row);
             if (matches == true)
+            {
+                // Do not spend a backup just for submitting it. Verify both character and home world.
+                ConsumeName(row.SubmittedName!);
                 FinishRow(row, CreationStatus.Completed, true);
+            }
             else if (matches == false)
                 StopWith("QueueCharacterMismatch");
             else if (row.SubmittedName != null)
@@ -303,10 +313,17 @@ internal sealed class QueueRun(
         return false;
     }
 
+    private void ConsumeName(string name) => backupNames.RemoveAll(item => Names.Equals(item, name));
+
     private void RejectName(CharacterEntry row)
     {
-        if (candidate != null && !row.RejectedNames.Contains(candidate, Names)) row.RejectedNames.Add(candidate);
+        if (candidate != null)
+        {
+            ConsumeName(candidate);
+            if (!row.RejectedNames.Contains(candidate, Names)) row.RejectedNames.Add(candidate);
+        }
         row.SubmittedName = null;
+        reachedLobbyAt = 0;
         candidate = NextName(row);
         if (candidate == null) { FinishRow(row, CreationStatus.NameTaken, true); return; }
         SetPhase(Phase.Create);

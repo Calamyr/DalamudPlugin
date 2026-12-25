@@ -45,7 +45,7 @@
   "NameTaken": "名前は使用済み",
   "WorldUnavailable": "ワールドが利用不可",
   "CharacterLimit": "このワールドに作成できるキャラクター数の上限に達しました",
-  "DataCenterDailyLimit": "このデータセンターで本日作成できるキャラクター数の上限に達しました",
+  "DataCenterDailyLimit": "本日作成できるキャラクター数の上限に達しました",
   "NotSet": "未設定",
   "EmptyQueue": "キャラクターがいません。",
   "ManualTitle": "キャラクターの追加",

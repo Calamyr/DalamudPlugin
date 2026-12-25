@@ -5,20 +5,23 @@ using Dalamud.Interface;
 
 namespace CharacterAutoCreate.UI;
 
-internal sealed class BackupNamesDialog(ClientNaming naming, Func<IReadOnlyList<string>> currentNames, Action<List<string>> apply)
+internal sealed class BackupNamesDialog(ClientNaming naming, List<string> names)
 {
     private const string PopupId = "###CharacterAutoCreateBackupNames";
     private const int MaximumBytes = 1024 * 1024;
     private byte[] editor = [];
     private int length;
     private List<string> preview = [];
+    private readonly HashSet<string> namesAtOpen = new(StringComparer.OrdinalIgnoreCase);
     private QueueMessageException? validationError;
     private QueueMessageException? actionError;
     private bool focusEditor;
 
     internal void Open()
     {
-        var draft = string.Join('\n', currentNames());
+        namesAtOpen.Clear();
+        namesAtOpen.UnionWith(names);
+        var draft = string.Join('\n', names);
         var bytes = Encoding.UTF8.GetByteCount(draft);
         // Leave room past the limit so typing at the boundary produces a visible error.
         EnsureCapacity(Math.Max(bytes + 1, MaximumBytes + 5));
@@ -123,7 +126,11 @@ internal sealed class BackupNamesDialog(ClientNaming naming, Func<IReadOnlyList<
         ImGui.BeginDisabled(validationError is not null);
         if (ImGui.Button(saveLabel + "###BackupSave"))
         {
-            apply(preview);
+            // The queue keeps running while the editor is open. A stale draft
+            // must not restore names rejected or registered during this edit.
+            namesAtOpen.ExceptWith(names);
+            names.Clear();
+            names.AddRange(preview.Where(name => !namesAtOpen.Contains(name)));
             ImGui.CloseCurrentPopup();
         }
         ImGui.EndDisabled();

@@ -45,7 +45,7 @@
   "NameTaken": "Nom déjà pris",
   "WorldUnavailable": "Monde indisponible",
   "CharacterLimit": "La limite de personnages a été atteinte sur ce Monde",
-  "DataCenterDailyLimit": "La limite quotidienne de création de personnages a été atteinte sur ce centre de données",
+  "DataCenterDailyLimit": "La limite quotidienne de création de personnages a été atteinte",
   "NotSet": "Non renseigné",
   "EmptyQueue": "Aucun personnage pour le moment.",
   "ManualTitle": "Ajouter un personnage",

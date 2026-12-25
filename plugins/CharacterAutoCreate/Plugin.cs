@@ -16,7 +16,6 @@ public sealed class Plugin : IDalamudPlugin
     private readonly WindowSystem windows = new("CharacterAutoCreate");
     private readonly CreationWindow window;
     private readonly List<CharacterEntry> entries = [];
-    private List<string> backupNames = [];
     private readonly QueueRun queueRun;
     private readonly ClientNaming naming;
     private readonly CommandInfo commandInfo;
@@ -31,11 +30,12 @@ public sealed class Plugin : IDalamudPlugin
         var text = PluginText.ForLanguage(pluginInterface.UiLanguage);
         naming = ClientNaming.Detect(data);
         var worlds = new GameWorlds(data, naming);
-        queueRun = new QueueRun(entries, naming, () => backupNames, client, objects, log,
+        var backupNames = new List<string>();
+        queueRun = new QueueRun(entries, naming, backupNames, client, objects, log,
             new CreationLobby(gameGui, worlds, naming, movie), new CreationAppearance(gameGui, data, evaluator),
             new CreationFinish(gameGui, data, client, condition, movie), movie, worlds, TimeProvider.System);
         var manual = new ManualEntryDialog(naming, AddManual, worlds.GetNames);
-        var backups = new BackupNamesDialog(naming, () => backupNames, names => backupNames = names);
+        var backups = new BackupNamesDialog(naming, backupNames);
         window = new CreationWindow(entries, Import, RemoveRows, textures, queueRun, text, manual, backups);
         windows.AddWindow(window);
         pluginInterface.UiBuilder.Draw += windows.Draw;

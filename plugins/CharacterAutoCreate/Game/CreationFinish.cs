@@ -21,7 +21,7 @@ internal sealed unsafe partial class CreationFinish(IGameGui gui, IDataManager d
     private string? confirmedWorld;
     private string? confirmedName;
     private bool submitted;
-    private bool dismissedNameError;
+    private bool handledNameRejection;
     private long returnRequestExpires;
     private ushort? answeredReturnDialog;
     private long nextAction;
@@ -33,13 +33,15 @@ internal sealed unsafe partial class CreationFinish(IGameGui gui, IDataManager d
     internal bool IsAtListOrTitle => !client.IsLoggedIn && (Open("_CharaSelectListMenu") || Open("_TitleMenu")) &&
         !Open("_CharaMakeReturn") && !Open("_CharaMakeProgress") && !Open(WorldWindow) && !Open(WorldPrompt) &&
         !Open("Dialogue") && !Open("SelectYesno") && !Open("SelectOk") &&
-        !Open("CharaMakeDataImport") && !Open("CharaMakeDataImportDialog");
+        !Open(NameWindow) && !Open("CharaMakeDataImport") && !Open("CharaMakeDataImportDialog");
+
+    internal bool ReturnedAfterNameRejection => handledNameRejection && Ready && IsAtListOrTitle;
 
     internal void Reset()
     {
         confirmedWorld = null;
         confirmedName = null;
-        submitted = dismissedNameError = false;
+        submitted = handledNameRejection = false;
         returnRequestExpires = 0;
         answeredReturnDialog = null;
         nextAction = 0;
@@ -57,12 +59,12 @@ internal sealed unsafe partial class CreationFinish(IGameGui gui, IDataManager d
     private void Sent(int milliseconds = 600) => nextAction = Environment.TickCount64 + milliseconds;
 
     private string LobbyText(uint id) =>
-        data.GetExcelSheet<Lobby>().TryGetRow(id, out var row) ? row.Text.ExtractText() : "";
+        data.GetExcelSheet<Lobby>(data.Language).TryGetRow(id, out var row) ? row.Text.ExtractText() : "";
     private string ErrorText(uint id) =>
-        data.GetExcelSheet<Error>().TryGetRow(id, out var row) ? row.Unknown0.ExtractText() : "";
+        data.GetExcelSheet<Error>(data.Language).TryGetRow(id, out var row) ? row.Unknown0.ExtractText() : "";
 
     // Word wrapping can insert line breaks even in the middle of a localized phrase.
-    private static string Compact(string? value) => Regex.Replace(value ?? "", @"\s+", "");
+    private static string Compact(string? value) => Regex.Replace(value ?? "", @"[\s\u00AD]+", "");
     private static bool SameText(string? text, string expected) =>
         !string.IsNullOrWhiteSpace(expected) && Compact(text) == Compact(expected);
 
@@ -106,28 +108,27 @@ internal sealed unsafe partial class CreationFinish(IGameGui gui, IDataManager d
     {
         var dialog = Window("Dialogue");
         var ok = Window("SelectOk");
-        if (dialog == null && ok == null)
-        {
-            dismissedNameError = false;
-            return FinishOutcome.None;
-        }
+        if (dialog == null && ok == null) return FinishOutcome.None;
         var result = ClassifyLobbyError(dialog, ok);
         if (result != FinishOutcome.NameRejected) return result;
-        if (dismissedNameError || !Ready || !DismissLobbyError(dialog, ok)) return FinishOutcome.Naming;
-        dismissedNameError = true;
+        if (!Ready || !DismissLobbyError(dialog, ok)) return FinishOutcome.Naming;
+        Sent();
+        // The dialog can linger or reappear. Retry OK, but reject only one name per submission.
+        if (handledNameRejection) return FinishOutcome.Naming;
+        handledNameRejection = true;
         confirmedName = null;
         submitted = false;
-        Sent();
         return FinishOutcome.NameRejected;
     }
 
     private FinishOutcome ClassifyLobbyError(AtkUnitBase* dialog, AtkUnitBase* ok)
     {
         var prompt = dialog != null ? ReadText(dialog, 3) : Text(((AddonSelectOk*)ok)->PromptText);
-        if ((dialog != null && Regex.IsMatch(ReadText(dialog, 5) ?? "", @"(?<!\d)3035(?!\d)")) ||
-            SameText(prompt, ErrorText(13212)))
-            return FinishOutcome.DataCenterDailyLimit;
+        // The same numeric lobby code can accompany unrelated errors. Only the
+        // localized message body identifies a rejection or a creation limit.
+        if (string.IsNullOrWhiteSpace(prompt)) return FinishOutcome.Naming;
         if (SameText(prompt, ErrorText(13004))) return FinishOutcome.NameRejected;
+        if (SameText(prompt, ErrorText(13212))) return FinishOutcome.DataCenterDailyLimit;
         // The dynamic part of Error 13206 is the current numeric queue position.
         if (dialog == null && SameText(Regex.Replace(prompt ?? "", @"\d+(?:[,.\s’']\d+)*", ""), ErrorText(13206)))
             return FinishOutcome.LoginQueue;
@@ -265,6 +266,7 @@ internal sealed unsafe partial class CreationFinish(IGameGui gui, IDataManager d
         }
         if (Click(editor, 16))
         {
+            handledNameRejection = false;
             confirmedName = name;
             Sent(1200);
         }

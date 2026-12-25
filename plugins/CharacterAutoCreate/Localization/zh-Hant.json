@@ -45,7 +45,7 @@
   "NameTaken": "姓名已被使用",
   "WorldUnavailable": "伺服器無法使用",
   "CharacterLimit": "目前伺服器可建立的角色數量已達上限",
-  "DataCenterDailyLimit": "目前資料中心今日可建立的角色數量已達上限",
+  "DataCenterDailyLimit": "已達每日建立角色上限",
   "NotSet": "未設定",
   "EmptyQueue": "目前沒有角色.",
   "ManualTitle": "新增角色",

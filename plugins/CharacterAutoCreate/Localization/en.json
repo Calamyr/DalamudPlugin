@@ -45,7 +45,7 @@
   "NameTaken": "Name taken",
   "WorldUnavailable": "World unavailable",
   "CharacterLimit": "Character limit reached on this World",
-  "DataCenterDailyLimit": "Daily character creation limit reached for this data center",
+  "DataCenterDailyLimit": "Daily character creation limit reached",
   "NotSet": "Not set",
   "EmptyQueue": "No characters yet.",
   "ManualTitle": "Add a character",

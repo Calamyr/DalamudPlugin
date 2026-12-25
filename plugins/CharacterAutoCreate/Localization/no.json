@@ -45,7 +45,7 @@
   "NameTaken": "Navnet er tatt",
   "WorldUnavailable": "Verden utilgjengelig",
   "CharacterLimit": "Grensen for antall figurer på denne verdenen er nådd",
-  "DataCenterDailyLimit": "Den daglige grensen for å opprette figurer på dette datasenteret er nådd",
+  "DataCenterDailyLimit": "Den daglige grensen for å opprette figurer er nådd",
   "NotSet": "Ikke angitt",
   "EmptyQueue": "Ingen figurer i køen ennå.",
   "ManualTitle": "Legg til en figur",

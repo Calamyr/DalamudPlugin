@@ -45,7 +45,7 @@
   "NameTaken": "이미 사용 중인 이름",
   "WorldUnavailable": "서버 사용 불가",
   "CharacterLimit": "이 서버에서 생성할 수 있는 캐릭터 수가 한도에 도달했습니다",
-  "DataCenterDailyLimit": "이 데이터 센터에서 오늘 생성할 수 있는 캐릭터 수가 한도에 도달했습니다",
+  "DataCenterDailyLimit": "오늘 생성할 수 있는 캐릭터 수가 한도에 도달했습니다",
   "NotSet": "미설정",
   "EmptyQueue": "등록된 캐릭터가 없습니다.",
   "ManualTitle": "캐릭터 추가",

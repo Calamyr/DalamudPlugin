@@ -24,6 +24,12 @@ Forename Surname,Rafflesia,Gladiator,1,12/1,Halone
 - **Starting class and guardian** — Use the names shown in the plugin’s manual entry form, including capitalization. The guardian also accepts its number from 1 to 12 in the order shown in the form.
 - **Saved appearance slot and birthday** — Slots start at `1`. Enter the in-game nameday as `month/day`, with a month from 1 to 12 and a day from 1 to 32. For example, enter `4/8` for the 8th Sun of the 2nd Umbral Moon, even though the converted date below reads `(4/7)`.
 
+### Using backup names
+
+Leave the name blank to try available backup names in list order. If you entered a name, check **Backup** on that row to try the original name first and switch to the list if the game rejects it.
+
+The plugin removes a name from the list when the game rejects it or when the plugin confirms that the character has logged in on the requested home world. If no backup is available, the plugin flags the row for review and continues to the next task. The queue stops after the last row. Reaching the daily creation limit leaves the backup list intact.
+
 ### Starting class (column 3)
 
 `Gladiator`, `Pugilist`, `Marauder`, `Lancer`, `Archer`, `Conjurer`, `Thaumaturge`, `Arcanist`
